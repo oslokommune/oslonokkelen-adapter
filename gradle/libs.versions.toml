@@ -4,7 +4,7 @@ asciidoctorj = "2.5.2"
 asciidoctorj-diagram = "2.2.1"
 protobuf-java = "4.36.2"
 ktor = "3.6.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 test-logger = "4.0.0"
 ktlint-gradle = "14.2.0"
 
