@@ -2,7 +2,7 @@
 asciidoc = "4.0.5"
 asciidoctorj = "2.5.2"
 asciidoctorj-diagram = "2.2.1"
-protobuf-java = "4.36.2"
+protobuf-java = "4.37.0"
 ktor = "3.6.2"
 kotlin = "2.5.0"
 test-logger = "4.0.0"
