@@ -84,6 +84,40 @@ internal class ThingStateSnapshotTest {
     }
 
     @Test
+    fun `Each kind of state can be read by name`() {
+        val door = ThingId("front-door")
+        val health = ThingState.ActionHealth(timestamp, door.createActionId("open"), healthy = true, debugMessage = "OK")
+        val lock = ThingState.Lock(timestamp, door, locked = true)
+        val openPosition = ThingState.OpenPosition(timestamp, door, open = false)
+        val network = ThingState.Network(timestamp, door, ip = "10.0.0.1", mac = null, lastConnectedAt = null, lastDisconnectedAt = null, rssi = null)
+        val debugLog = ThingState.DebugLog(door) + ThingState.DebugLog.Line(timestamp, "Started")
+        val battery = ThingState.BatteryStatus(timestamp, door, ThingState.BatteryStatus.State.GOOD)
+        val online = ThingState.Online(timestamp, door, ThingState.Online.Status.REPORTED_ONLINE, lastSeen = null, explanation = null)
+        val deviceType = ThingState.DeviceType(timestamp, door, manufacturer = "Acme", model = null, firmwareVersion = null)
+        val properties = ThingState.Properties(timestamp, door, mapOf("floor" to "2"))
+
+        val snapshot = ThingStateSnapshot(health, lock, openPosition, network, debugLog, battery, online, deviceType, properties)
+
+        assertThat(snapshot.lock).isEqualTo(lock)
+        assertThat(snapshot.openPosition).isEqualTo(openPosition)
+        assertThat(snapshot.network).isEqualTo(network)
+        assertThat(snapshot.debugLog).isEqualTo(debugLog)
+        assertThat(snapshot.batteryStatus).isEqualTo(battery)
+        assertThat(snapshot.online).isEqualTo(online)
+        assertThat(snapshot.deviceType).isEqualTo(deviceType)
+        assertThat(snapshot.properties).isEqualTo(properties)
+    }
+
+    @Test
+    fun `State that has not been reported is null`() {
+        val door = ThingId("front-door")
+        val snapshot = ThingStateSnapshot(ThingState.Lock(timestamp, door, locked = true))
+
+        assertThat(snapshot.online).isNull()
+        assertThat(ThingStateSnapshot(door).lock).isNull()
+    }
+
+    @Test
     fun `Can't add state belonging to different thing`() {
         val frontDoor = ThingId("front-door")
         val backDoor = ThingId("back-door")

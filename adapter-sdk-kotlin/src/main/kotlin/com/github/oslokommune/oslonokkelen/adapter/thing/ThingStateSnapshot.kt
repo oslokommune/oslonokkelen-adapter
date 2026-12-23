@@ -22,6 +22,38 @@ data class ThingStateSnapshot(
         data = (state.toList() + first).associateBy { it.key }.toPersistentHashMap()
     )
 
+    val lock: ThingState.Lock?
+        get() = stateOfTypeOrNull()
+
+    val openPosition: ThingState.OpenPosition?
+        get() = stateOfTypeOrNull()
+
+    val network: ThingState.Network?
+        get() = stateOfTypeOrNull()
+
+    val debugLog: ThingState.DebugLog?
+        get() = stateOfTypeOrNull()
+
+    val batteryStatus: ThingState.BatteryStatus?
+        get() = stateOfTypeOrNull()
+
+    val online: ThingState.Online?
+        get() = stateOfTypeOrNull()
+
+    val deviceType: ThingState.DeviceType?
+        get() = stateOfTypeOrNull()
+
+    val properties: ThingState.Properties?
+        get() = stateOfTypeOrNull()
+
+    /**
+     * Meant for the kinds of state a thing has at most one of. A thing has one [ThingState.ActionHealth]
+     * per action, and this returns an arbitrary one of them.
+     */
+    inline fun <reified S : ThingState> stateOfTypeOrNull(): S? {
+        return data.values.firstNotNullOfOrNull { state -> state as? S }
+    }
+
     operator fun get(key: ThingState.Key): ThingState? {
         return data[key]
     }

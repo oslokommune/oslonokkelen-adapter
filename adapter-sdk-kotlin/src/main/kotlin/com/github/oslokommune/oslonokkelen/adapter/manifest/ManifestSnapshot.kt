@@ -75,7 +75,7 @@ data class ManifestSnapshot(
     }
 
     inline fun <reified S : ThingState> stateOfTypeOrNull(thingId: ThingId): S? {
-        return thingStates[thingId]?.data?.values?.filterIsInstance<S>()?.firstOrNull()
+        return thingStates[thingId]?.stateOfTypeOrNull<S>()
     }
 
     operator fun plus(description: ActionDescription): ManifestSnapshot {
