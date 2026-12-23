@@ -446,6 +446,53 @@ internal class ManifestSnapshotTest {
         }
     }
 
+    @Nested
+    inner class Lookups {
+
+        private val frontDoor = createThingDescription("front-door")
+        private val backDoor = createThingDescription("back-door")
+        private val window = createThingDescription("window")
+
+        private val openFrontDoor = ActionDescription(ActionId("front-door", "open"))
+        private val lockFrontDoor = ActionDescription(ActionId("front-door", "lock"))
+        private val openBackDoor = ActionDescription(ActionId("back-door", "open"))
+
+        private val manifest = ManifestSnapshot() + frontDoor + backDoor + window + openFrontDoor + lockFrontDoor + openBackDoor
+
+        @Test
+        fun `All actions are the actions of every thing`() {
+            assertThat(manifest.allActions).containsExactlyInAnyOrder(openFrontDoor, lockFrontDoor, openBackDoor)
+        }
+
+        @Test
+        fun `Actions of a thing are only its own`() {
+            assertThat(manifest.actionsOf(frontDoor.id)).containsExactlyInAnyOrder(openFrontDoor, lockFrontDoor)
+        }
+
+        @Test
+        fun `A thing without actions and an unknown thing have no actions`() {
+            assertThat(manifest.actionsOf(window.id)).isEmpty()
+            assertThat(manifest.actionsOf(ThingId("unknown"))).isEmpty()
+        }
+
+        @Test
+        fun `Action health is found by action and left out for actions that have not reported any`() {
+            val timestamp = Clock.System.now()
+            val healthyFrontDoor = ThingState.ActionHealth(timestamp, openFrontDoor.id, healthy = true, debugMessage = "OK")
+            val brokenBackDoor = ThingState.ActionHealth(timestamp, openBackDoor.id, healthy = false, debugMessage = "Jammed")
+            val lockedFrontDoor = ThingState.Lock(timestamp, frontDoor.id, locked = true)
+
+            val withStates = manifest + healthyFrontDoor + brokenBackDoor + lockedFrontDoor
+
+            assertThat(withStates.actionHealth).isEqualTo(
+                mapOf(
+                    openFrontDoor.id to healthyFrontDoor,
+                    openBackDoor.id to brokenBackDoor
+                )
+            )
+        }
+    }
+
     private fun createThingDescription(id: String, description: String = "Description of $id"): ThingDescription {
         return ThingDescription(
             id = ThingId(id),

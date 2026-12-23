@@ -22,6 +22,30 @@ data class ManifestSnapshot(
     val errorCodes: ErrorCodes = ErrorCodes()
 ) {
 
+    /**
+     * The actions of every thing.
+     */
+    val allActions: List<ActionDescription> by lazy {
+        actions.values.flatMap { thingActions -> thingActions.values }
+    }
+
+    /**
+     * Actions that haven't reported their health are left out.
+     */
+    val actionHealth: Map<ActionId, ThingState.ActionHealth> by lazy {
+        thingStates.values
+            .flatMap { thingState -> thingState.data.values }
+            .filterIsInstance<ThingState.ActionHealth>()
+            .associateBy { health -> health.actionId }
+    }
+
+    /**
+     * Empty both for a thing without actions, which [actions] may not have an entry for, and for an unknown thing.
+     */
+    fun actionsOf(thingId: ThingId): Collection<ActionDescription> {
+        return actions[thingId]?.values.orEmpty()
+    }
+
     operator fun plus(description: ErrorCodeDescription): ManifestSnapshot {
         val updatedErrorCodes = errorCodes + description
 

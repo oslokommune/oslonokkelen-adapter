@@ -106,3 +106,10 @@ sealed class AdapterAttachment {
         }
     }
 }
+
+/**
+ * The first attachment of type [T]. A response has at most one of each.
+ */
+inline fun <reified T : AdapterAttachment> List<AdapterAttachment>.findInstanceOfOrNull(): T? {
+    return firstNotNullOfOrNull { attachment -> attachment as? T }
+}

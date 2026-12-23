@@ -57,6 +57,24 @@ internal class AdapterAttachmentTest {
     }
 
     @Test
+    fun `Can find an attachment by its type in a list`() {
+        val message = AdapterAttachment.EndUserMessage("Here is your super secret code")
+        val attachments = listOf(AdapterAttachment.Code("super-secret-code", "x-123"), message)
+
+        assertThat(attachments.findInstanceOfOrNull<AdapterAttachment.EndUserMessage>()).isEqualTo(message)
+        assertThat(attachments.findInstanceOfOrNull<AdapterAttachment.DeniedReason>()).isNull()
+    }
+
+    @Test
+    fun `Can find an attachment by its type in a response`() {
+        val code = AdapterAttachment.Code("super-secret-code", "x-123")
+        val response = code + AdapterAttachment.EndUserMessage("Here is your super secret code")
+
+        assertThat(response.findInstanceOfOrNull<AdapterAttachment.Code>()).isEqualTo(code)
+        assertThat(response.findInstanceOfOrNull<AdapterAttachment.DeniedReason>()).isNull()
+    }
+
+    @Test
     fun `Cant add multiple error sources`() {
         val source = AdapterAttachment.ErrorCategory.ApiError
 

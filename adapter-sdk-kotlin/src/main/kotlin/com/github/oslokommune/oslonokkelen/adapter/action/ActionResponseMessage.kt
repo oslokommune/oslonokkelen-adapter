@@ -43,7 +43,7 @@ data class ActionResponseMessage(val attachments: List<AdapterAttachment> = empt
     }
 
     inline fun <reified T : AdapterAttachment> with(block: (T) -> Unit) {
-        val match = attachments.filterIsInstance<T>().firstOrNull()
+        val match = attachments.findInstanceOfOrNull<T>()
 
         if (match != null) {
             block(match)
@@ -51,7 +51,7 @@ data class ActionResponseMessage(val attachments: List<AdapterAttachment> = empt
     }
 
     inline fun <reified T : AdapterAttachment> findInstanceOfOrNull(): T? {
-        return attachments.filterIsInstance<T>().firstOrNull()
+        return attachments.findInstanceOfOrNull<T>()
     }
 
     companion object {
